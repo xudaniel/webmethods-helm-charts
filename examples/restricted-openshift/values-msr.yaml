@@ -1,0 +1,20 @@
+# OpenShift / Restricted environment example for MSR
+# Merge or override with this file.
+
+podSecurityContext:
+  fsGroup: 1724
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1724
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false   # set true only if your image supports it
+  capabilities:
+    drop:
+      - ALL
+
+# Avoid root init containers. If you need volume permission fixes, use an SCC or fsGroup instead of busybox+chown.
+extraInitContainers: []
