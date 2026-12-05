@@ -1,6 +1,6 @@
 # apianalyticstore
 
-![Version: 1.0.0](https://img.shields.io/badge/Version-1.0.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.0](https://img.shields.io/badge/AppVersion-1.0-informational?style=flat-square)
+![Version: 1.0.1](https://img.shields.io/badge/Version-1.0.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.0](https://img.shields.io/badge/AppVersion-1.0-informational?style=flat-square)
 
 Analytics Store Helm Chart for Kubernetes - Supports Elasticsearch+Kibana or OpenSearch+OpenSearch Dashboards
 
@@ -8,8 +8,8 @@ Analytics Store Helm Chart for Kubernetes - Supports Elasticsearch+Kibana or Ope
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://ibm.github.io/webmethods-helm-charts/charts | common | 1.0.4 |
 | https://prometheus-community.github.io/helm-charts | prometheus-elasticsearch-exporter | 6.6.0 |
+| https://xudaniel.github.io/webmethods-helm-charts/charts | common | 1.0.4 |
 
 ## Overview
 

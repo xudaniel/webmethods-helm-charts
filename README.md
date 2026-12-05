@@ -15,14 +15,14 @@ To list the content of the repository, type `helm search repo webmethods-xu`
 
 ```
 NAME                                    CHART VERSION   APP VERSION     DESCRIPTION
-webmethods-xu/apianalyticstore          1.0.0           1.0             Analytics Store Helm Chart for Kubernetes
-webmethods-xu/apicontrolplane           1.2.0           11.1            API Control Plane Helm Chart for Kubernetes
-webmethods-xu/apigateway                3.16.0          10.15           API Gateway Helm Chart for Kubernetes
+webmethods-xu/apianalyticstore          1.0.1           1.0             Analytics Store Helm Chart for Kubernetes
+webmethods-xu/apicontrolplane           1.2.1           11.1            API Control Plane Helm Chart for Kubernetes
+webmethods-xu/apigateway                3.16.1          10.15           API Gateway Helm Chart for Kubernetes
 webmethods-xu/common                    2.0.0           1.0.0           A Library Helm Chart for grouping common logic ...
-webmethods-xu/developerportal           1.1.1           10.15           webMethods Developer Portal Helm Chart for Kube...
-webmethods-xu/microservicesruntime      1.6.0           10.15           Microservices Runtime (MSR) Helm Chart for Kuber...
-webmethods-xu/mywebmethodsserver        1.4.1           10.15           My webMethods Server (MWS) Helm Chart for Kuber...
-webmethods-xu/universalmessaging        1.5.1           10.15           Universal Messaging (UM) Helm Chart for Kubernetes
+webmethods-xu/developerportal           1.1.2           10.15           webMethods Developer Portal Helm Chart for Kube...
+webmethods-xu/microservicesruntime      1.6.1           10.15           Microservices Runtime (MSR) Helm Chart for Kuber...
+webmethods-xu/mywebmethodsserver        1.4.2           10.15           My webMethods Server (MWS) Helm Chart for Kuber...
+webmethods-xu/universalmessaging        1.5.2           10.15           Universal Messaging (UM) Helm Chart for Kubernetes
 ```
 
 The original IBM repository is still available at `https://ibm.github.io/webmethods-helm-charts/charts`, but it does not contain the fixes from this fork.
@@ -38,7 +38,7 @@ For production-oriented BPM / Process Engine deployments that avoid plaintext pa
 - [Combined secure BPM stack](./examples/secure-bpm/)
 - [Restricted / OpenShift values](./examples/restricted-openshift/)
 - [Security & Reliability Roadmap](./docs/security-reliability-roadmap.md)
-- [Release notes: fork-v1.0.0](./docs/releases/fork-v1.0.0.md) · [Changelog](./CHANGELOG.md) · [Release & versioning spec](./docs/RELEASING.md) · [PRD](./docs/prd/secure-bpm-helm-charts-prd.md)
+- Release notes: [fork-v1.1.0](./docs/releases/fork-v1.1.0.md), [fork-v1.0.0](./docs/releases/fork-v1.0.0.md) · [Changelog](./CHANGELOG.md) · [Release & versioning spec](./docs/RELEASING.md) · [PRD](./docs/prd/secure-bpm-helm-charts-prd.md)
 
 ## Available Charts READMEs
 

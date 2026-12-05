@@ -234,6 +234,7 @@ Sub-folder `examples` contains some *values* examples for more use-cases. To use
 | `3.14.0` | OpenShift route for Runtime service/port added. An OpenShift route allows optional `extras` options to be set. |
 | `3.15.0` | Environment Variable setting in ES defaultNodeSet to support [java4shell vulnerability](https://www.elastic.co/blog/java4shell-remote-code-execution-rce-vulnerability) |
 | `3.16.0` | Added Kubernetes Gateway API (Gateways and HTTPRoutes) support for API Gateway endpoints (UI, Runtime, and Admin). |
+| `3.16.1` | Fork (xudaniel): the `common` library dependency is downloaded from this fork's Helm repository instead of ibm.github.io (same pinned version, identical content). |
 
 ## Chart Version `3.12.2`
 

@@ -57,6 +57,7 @@ helm install wm-mws mywebmethodsserver
 | `1.3.1` | Fix leading newline in `extraConfigMaps` values: replaced `nindent` with `indent` in `configmaps-extra.yaml` to prevent XML and other strict parsers from failing on a leading blank line. |
 | `1.4.0` | Added Kubernetes Gateway API (Gateways and HTTPRoutes) support. |
 | `1.4.1` | Fork (xudaniel): honor `mws.secretName` for JDBC credentials; fix invalid ingress YAML (`---apiVersion`). Based on upstream 1.4.0. |
+| `1.4.2` | Fork (xudaniel): the `common` library dependency is downloaded from this fork's Helm repository instead of ibm.github.io (same pinned version, identical content). |
 
 ## Values
 
