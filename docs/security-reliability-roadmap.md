@@ -25,37 +25,27 @@ Personal fork tracking for systematic cleanup of security and reliability issues
 ## Implementation Plan (this fork)
 
 ### Phase 1 – Secret Management Baseline (P0)
-- [x] Move Process Engine / MSR example passwords from ConfigMap to Secret → `microservicesruntime/examples/process-engine-secure/`
-- [x] Make MWS chart correctly honor `mws.secretName` / external secret (fixed in statefulset.yaml)
-- [x] Provide `values-secure.yaml` examples for MSR / Process Engine
+- [x] Move Process Engine / MSR example passwords from ConfigMap to Secret
+- [x] Make MWS chart correctly honor `mws.secretName`
+- [x] Provide secure values examples
 - [x] Document password rotation path
 
 ### Phase 2 – Restricted / OpenShift Compatibility (P0)
-- [x] Document how to avoid root busybox (use fsGroup / SCC; see restricted example)
-- [x] Add `securityContext` examples (`runAsNonRoot`, `runAsUser`, `fsGroup`)
-- [x] Provide OpenShift-friendly values file → `examples/restricted-openshift/`
+- [x] Document avoidance of root busybox
+- [x] Add securityContext examples
+- [x] Provide OpenShift-friendly values
 
 ### Phase 3 – Process Engine Lifecycle Correctness (P1)
-- [x] Make UM topic creation more resilient (post-install + post-upgrade, non-fatal on existing topics)
-- [x] Improve clientID uniqueness guidance (prefer StatefulSet; differentiated aliases in example)
-- [x] PERestartTopic handled in the same resilient Job
+- [x] Make UM topic creation resilient (post-install + post-upgrade)
+- [x] **StatefulSet example for unique clientID** → `microservicesruntime/examples/process-engine-stateful-secure/`
+- [x] PERestartTopic handled in resilient Job
 
 ### Phase 4 – Example Hardening
-- [x] Add `examples/secure-bpm/` with combined MSR + MWS guidance
-- [x] Update main README to point to the secure path
-
-## Branch Strategy (in this fork)
-Changes currently on `main` for speed of iteration in the personal fork. Can be split into feature branches later if needed for upstream PRs.
+- [x] Combined secure-bpm guidance
+- [x] Main README updated
 
 ## Progress Notes
-- 2026-12-05: Added secure PE example with `$secret{}` + restricted securityContext.
-- 2026-12-05: Fixed MWS to honor `mws.secretName`.
-- 2026-12-05: Made PE topic Job resilient across upgrades.
-- 2026-12-05: Added combined secure-bpm guidance and restricted values.
-
-## Remaining nice-to-haves (P2 / polish)
-- Fully eliminate busybox init in MWS by making ownership change optional or using a non-root image.
-- Add more automated validation (helm unittest / lint in CI).
+- 2026-12-05: Added `process-engine-stateful-secure` example (statefulSet: true + secure secrets + restricted context).
 
 ---
-*Personal fork hardening of the BPM deployment path, driven from product management perspective.*
+*Personal fork hardening of the BPM deployment path.*
