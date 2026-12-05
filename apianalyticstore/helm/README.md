@@ -8,7 +8,7 @@ Analytics Store Helm Chart for Kubernetes - Supports Elasticsearch+Kibana or Ope
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://ibm.github.io/webmethods-helm-charts/charts | common | 1.0.4 |
+| https://xudaniel.github.io/webmethods-helm-charts/charts | common | 1.0.4 |
 | https://prometheus-community.github.io/helm-charts | prometheus-elasticsearch-exporter | 6.6.0 |
 
 ## Overview

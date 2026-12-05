@@ -24,14 +24,14 @@ type: application
 
 # This is the chart version. This version number should be incremented each time you make changes
 # to the chart and its templates, including the app version.
-version: 1.0.0
+version: 1.0.1
 
 # This is the version number of the application being deployed.
 appVersion: "1.0"
 
 dependencies:
 - name: common
-  repository: "https://ibm.github.io/webmethods-helm-charts/charts"
+  repository: "https://xudaniel.github.io/webmethods-helm-charts/charts"
   tags:
     - softwareag-common
   version: 1.0.4

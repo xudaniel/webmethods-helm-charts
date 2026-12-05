@@ -78,5 +78,6 @@ helm install um webmethods/universalmessaging
 | `1.4.5` | Added loadbalancer source ranges in services. |
 | `1.5.0` | Added Kubernetes Gateway API (Gateways and HTTPRoutes) support. |
 | `1.5.1` | Fork (xudaniel): `appVersion` quoted as a string. Based on upstream 1.5.0. Note: the fork also published a different `1.4.5` on 2026-12-05 (appVersion fix only, without load balancer source ranges). |
+| `1.5.2` | Fork (xudaniel): the `common` library dependency is downloaded from this fork's Helm repository instead of ibm.github.io (same pinned version, identical content). |
 
 {{ template "chart.valuesSection" . }}

@@ -54,7 +54,16 @@ jobs:
           git clone --depth 1 https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }} -b gh-pages pages
           cp    *.md                          pages/
           mkdir -p                            pages/charts
-          cp    *.tgz                         pages/charts
+          # Released chart versions are immutable (docs/RELEASING.md):
+          # never overwrite a package that is already published.
+          for pkg in *.tgz; do
+            if [ -e "pages/charts/$pkg" ]; then
+              echo "Skipping $pkg: this version is already published"
+            else
+              echo "Publishing $pkg"
+              cp "$pkg" pages/charts/
+            fi
+          done
           cd                                  pages/charts
           helm repo index . --url "$CHARTS_URL"
           git add .

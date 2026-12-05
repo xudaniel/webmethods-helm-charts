@@ -61,6 +61,7 @@ Sub-folder `examples` contains some *values* examples for more use-cases. To use
 | `1.0.4` | Fix leading newline in `extraConfigMaps` values: replaced `nindent` with `indent` in `configmaps-extra.yaml` to prevent XML and other strict parsers from failing on a leading blank line. |
 | `1.1.0` | Added Kubernetes Gateway API (Gateways and HTTPRoutes) support. |
 | `1.1.1` | Fork (xudaniel): fix invalid ingress YAML (`---apiVersion`). Based on upstream 1.1.0. |
+| `1.1.2` | Fork (xudaniel): the `common` library dependency is downloaded from this fork's Helm repository instead of ibm.github.io (same pinned version, identical content). |
 
 ## Values
 
