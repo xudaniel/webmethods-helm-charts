@@ -74,11 +74,12 @@ microservicesruntime:
 
     jms:
       DEFAULT_IS_JMS_CONNECTION:
+        # Prefer StatefulSet for true uniqueness; for Deployment this uses release name
         clientID: "{{ .Release.Name }}"
         enabled: true
         csqSize: 0
       PE_NONTRANSACTIONAL_ALIAS:
-        clientID: "{{ .Release.Name }}"
+        clientID: "{{ .Release.Name }}-pe"
         enabled: true
         csqSize: 0
 
@@ -135,11 +136,11 @@ microservicesruntime:
       monitorConfig:
         enabled: false
 
-# Keep the UM topic creation job (will be made fully idempotent later)
+# Idempotent-ish UM topic creation (CreateJMSTopic is usually safe to re-run; failures are non-fatal)
 jobs:
   - name: deploy-pe-assets-to-um
     annotations:
-      "helm.sh/hook": post-install
+      "helm.sh/hook": post-install,post-upgrade
       "helm.sh/hook-weight": "0"
       "helm.sh/hook-delete-policy": hook-succeeded
     image:
@@ -153,7 +154,12 @@ jobs:
     command: ["/bin/bash"]
     args:
       - -c
-      - >-
-          echo Deploying Assets in UM [$UM_URL] ...;
-          runUMTool.sh CreateJMSTopic -rname=$UM_URL -channelname=PEBroadcastTopic -synceachwrite=true
-          runUMTool.sh CreateJMSTopic -rname=$UM_URL -channelname=PERestartTopic -synceachwrite=true
+      - |
+        set +e
+        echo "Ensuring PE topics exist in UM [$UM_URL] ..."
+        runUMTool.sh CreateJMSTopic -rname=$UM_URL -channelname=PEBroadcastTopic -synceachwrite=true
+        echo "PEBroadcastTopic exit: $?"
+        runUMTool.sh CreateJMSTopic -rname=$UM_URL -channelname=PERestartTopic -synceachwrite=true
+        echo "PERestartTopic exit: $?"
+        echo "Topic creation finished (existing topics are OK)"
+        exit 0
