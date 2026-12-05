@@ -33,6 +33,15 @@ webmethods/apianalyticstore             1.0.0           1.0             API Anal
 - ⚠️ `terracottabigmemorymax` was moved to [https://containers.webmethods.io/charts](https://containers.webmethods.io/charts)
 - ⚠️ `terracotta` was moved to [https://containers.webmethods.io/charts](https://containers.webmethods.io/charts)
 
+## Secure & Restricted Deployments (personal fork improvements)
+
+For production-oriented BPM / Process Engine deployments that avoid plaintext passwords and work on restricted / OpenShift clusters, see:
+
+- [Secure Process Engine example](./microservicesruntime/examples/process-engine-secure/)
+- [Combined secure BPM stack](./examples/secure-bpm/)
+- [Restricted / OpenShift values](./examples/restricted-openshift/)
+- [Security & Reliability Roadmap](./docs/security-reliability-roadmap.md)
+
 ## Available Charts READMEs
 
 Each chart has a README for *how to use* and lists some prerequisites.
