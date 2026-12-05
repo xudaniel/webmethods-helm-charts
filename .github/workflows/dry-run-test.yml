@@ -28,7 +28,10 @@ jobs:
             echo "::group::$chart"
             helm dependency update "$chart"
             helm lint "$chart"
-            helm template test "$chart" > /dev/null
+            # Library charts (e.g. common) cannot be rendered on their own
+            if ! grep -qE '^type:[[:space:]]*library' "$chart/Chart.yaml"; then
+              helm template test "$chart" > /dev/null
+            fi
             echo "::endgroup::"
           done
 
