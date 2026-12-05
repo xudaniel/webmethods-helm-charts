@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Owner** | Daniel Xu (Product Manager) |
-| **Status** | Phase 1 shipped as `fork-v1.0.0` (2026-12-05); Phase 2 planned |
+| **Status** | `fork-v1.0.0` and `fork-v1.1.0` shipped (2026-12-05); Process Engine reliability (fork-v1.2.0) next |
 | **Repository** | `xudaniel/webmethods-helm-charts` (personal fork of `IBM/webmethods-helm-charts`) |
 | **Last updated** | 2026-12-05 |
 
@@ -72,16 +72,16 @@ Priority: **P0** = must have for production, **P1** = needed for reliability at 
 | R3 | Documented password rotation procedure | P0 | ✅ fork-v1.0.0 |
 | R4 | Restricted / OpenShift values: non-root UID, `fsGroup`, all capabilities dropped, `RuntimeDefault` seccomp, no root init containers | P0 | ✅ fork-v1.0.0 |
 | R5 | UM topic Job runs on install **and** upgrade and tolerates existing topics | P1 | ✅ fork-v1.0.0 |
-| R6 | UM topic Job **fails visibly** on real errors (UM unreachable, authentication failure) while still accepting "already exists" | P1 | ⏳ Phase 2 |
-| R7 | StatefulSet Process Engine with a per-pod unique `clientID` / `CLIENTPREFIX` (for example derived from the pod name) | P1 | ⏳ Phase 2: the example exists, but IDs are not yet unique |
+| R6 | UM topic Job **fails visibly** on real errors (UM unreachable, authentication failure) while still accepting "already exists" | P1 | ⏳ fork-v1.2.0 |
+| R7 | StatefulSet Process Engine with a per-pod unique `clientID` / `CLIENTPREFIX` (for example derived from the pod name) | P1 | ⏳ fork-v1.2.0: the example exists, but IDs are not yet unique |
 | R8 | All charts pass `helm lint`; ingress renders valid YAML; MWS installs with ingress disabled | P0 | ✅ fork-v1.0.0 |
 | R9 | CI on GitHub-hosted runners: lint and template for all charts plus the BPM examples on every push and PR | P0 | ✅ fork-v1.0.0 |
 | R10 | Release pipeline publishes charts to the fork's own Helm repository; versioned releases with notes | P1 | ✅ fork-v1.0.0 (GitHub Pages must be enabled) |
-| R11 | Sync with upstream (Gateway API / HTTPRoute, LoadBalancer source ranges, documentation fixes) without regressing R1–R10 | P1 | ⏳ Phase 2 |
-| R12 | `values.schema.json` for MSR, MWS and UM so invalid values fail at install time | P2 | 🔜 Phase 3 |
+| R11 | Sync with upstream (Gateway API / HTTPRoute, LoadBalancer source ranges, documentation fixes) without regressing R1–R10 | P1 | ✅ fork-v1.1.0 |
+| R12 | `values.schema.json` for MSR, MWS and UM so invalid values fail at install time | P2 | 🔜 fork-v1.3.0 |
 | R13 | One-command BPM install: an umbrella chart (Process Engine + MWS + UM + DB init) with secure defaults | P2 | 🔜 Phase 3 |
-| R14 | CI install test on a real cluster (kind): install, then upgrade, then verify topics and pod readiness | P1 | 🔜 Phase 3 |
-| R15 | Vendor the `common` library dependency from this repository instead of `ibm.github.io` | P2 | 🔜 Phase 2 |
+| R14 | CI install test on a real cluster (kind): install, then upgrade, then verify topics and pod readiness | P1 | 🔜 fork-v1.3.0 |
+| R15 | Serve the `common` library dependency from this fork instead of `ibm.github.io` | P2 | ✅ fork-v1.1.0 (from the fork's Helm repository) |
 | R16 | Move API Control Plane default passwords from ConfigMaps to Secrets | P2 | 🔜 Later |
 
 ## 7. Release plan
@@ -89,8 +89,9 @@ Priority: **P0** = must have for production, **P1** = needed for reliability at 
 | Release | Theme | Scope |
 |---------|-------|-------|
 | **fork-v1.0.0** (shipped 2026-12-05) | Secure BPM baseline | R1–R5, R8–R10 |
-| **fork-v1.1.0** | Upgrade-safe and scalable Process Engine | R6, R7, R11, R15. Chart versions become ≥ upstream versions after the sync |
-| **fork-v1.2.0** | Confidence | R12, R14 |
+| **fork-v1.1.0** (shipped 2026-12-05) | Upstream sync and self-hosted dependencies | R11, R15; chart versions at or above upstream; immutable publishing |
+| **fork-v1.2.0** | Upgrade-safe, scalable Process Engine | R6, R7 |
+| **fork-v1.3.0** | Confidence | R12, R14 |
 | **fork-v2.0.0** | One-command BPM | R13. MAJOR because install structure and values layout change |
 
 Versioning rules are in [docs/RELEASING.md](../RELEASING.md).
@@ -99,9 +100,9 @@ Versioning rules are in [docs/RELEASING.md](../RELEASING.md).
 
 | Risk | Mitigation |
 |------|------------|
-| Upstream keeps moving (21 commits ahead at fork-v1.0.0), so merges get harder and chart versions fall behind | Sync regularly (R11); keep fork changes small and isolated; consider contributing fixes upstream |
+| Upstream keeps moving (21 commits ahead at fork-v1.0.0; synced again in fork-v1.1.0), so merges get harder and chart versions fall behind | Sync regularly (R11); keep fork changes small and isolated; consider contributing fixes upstream |
 | Chart version numbers overlap with upstream's numbering | Separate Helm repo name (`webmethods-xu`); after each sync, fork versions ≥ upstream versions |
-| The `common` dependency is hosted by upstream | Vendor it (R15) |
+| The `common` dependency was hosted by upstream | Done in fork-v1.1.0: served from the fork's Helm repository (R15) |
 | Product behavior (UM tools, `$secret{}` resolution) differs by product version (10.15 vs 11.x) | Document tested versions; add install tests (R14) |
 | The upstream repository has no maintenance commitment | Decide the long-term ownership path (see open questions) |
 

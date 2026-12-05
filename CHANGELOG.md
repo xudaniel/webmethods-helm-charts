@@ -2,15 +2,28 @@
 
 All notable changes to this fork. Versioning follows [docs/RELEASING.md](docs/RELEASING.md). Upstream IBM changes are not listed here.
 
-## [Unreleased] - planned fork-v1.1.0
+## [fork-v1.1.0] - 2026-12-05: Upstream Sync and Self-Hosted Dependencies
 
-### Upstream sync
-- Merged IBM `main` @ `a01cfb3` (2026-12-04); new upstream base for the next release.
-- Gained from upstream: Kubernetes Gateway API / HTTPRoute support (MSR, MWS, UM, Developer Portal), LoadBalancer source ranges, Developer Portal Elasticsearch env setting, documentation link fixes.
-- Chart versions now at or above upstream: mywebmethodsserver **1.4.1**, developerportal **1.1.1**, universalmessaging **1.5.1**, microservicesruntime 1.6.0, apigateway 3.16.0.
+Upstream base: `IBM/webmethods-helm-charts` @ `a01cfb3` (2026-12-04). Full notes: [docs/releases/fork-v1.1.0.md](docs/releases/fork-v1.1.0.md).
+
+### Charts
+- mywebmethodsserver **1.4.2**, developerportal **1.1.2**, universalmessaging **1.5.2**, microservicesruntime **1.6.1**, apigateway **3.16.1**, apicontrolplane **1.2.1**, apianalyticstore **1.0.1**; common 2.0.0 unchanged
+- Intermediate builds 1.4.1 / 1.1.1 / 1.5.1 / 1.6.0 / 3.16.0 were published when #5 merged and are superseded
+
+### Added (from upstream)
+- Kubernetes Gateway API (Gateway / HTTPRoute) support and examples for MSR, MWS, UM, Developer Portal
+- LoadBalancer source ranges; Developer Portal Elasticsearch env setting; documentation link fixes
+
+### Changed
+- `common` dependency downloaded from this fork's Helm repository (same pinned versions, identical content)
+- Release workflow never overwrites an already published chart version
 
 ### Note on a version collision
-- fork-v1.0.0 published universalmessaging **1.4.5** (appVersion fix only). Upstream later used 1.4.5 for a different change (LoadBalancer source ranges). The two 1.4.5 packages differ; prefer 1.5.1, which contains both. This is why docs/RELEASING.md requires fork versions to be ≥ upstream after each sync.
+- fork-v1.0.0 published universalmessaging **1.4.5** (appVersion fix only). Upstream later used 1.4.5 for a different change (LoadBalancer source ranges). Use **1.5.2**, which contains both.
+
+### Known issues
+- Process Engine `clientID` / `CLIENTPREFIX` not yet unique per StatefulSet pod (fork-v1.2.0)
+- UM topic Job always exits 0 (fork-v1.2.0)
 
 ## [fork-v1.0.0] - 2026-12-05: Secure BPM Baseline
 
@@ -35,4 +48,5 @@ Upstream base: `IBM/webmethods-helm-charts` @ `be4d183` (2026-11-25). Full notes
 - The UM topic Job always exits 0, so check the Job log
 - 21 commits behind upstream `main`
 
+[fork-v1.1.0]: https://github.com/xudaniel/webmethods-helm-charts/releases/tag/fork-v1.1.0
 [fork-v1.0.0]: https://github.com/xudaniel/webmethods-helm-charts/releases/tag/fork-v1.0.0

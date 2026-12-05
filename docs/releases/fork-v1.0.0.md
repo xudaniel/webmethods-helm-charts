@@ -93,4 +93,5 @@ helm search repo webmethods-xu
 - #1 fix: make all charts pass helm lint; fix MWS NOTES.txt crash
 - #2 ci: run all workflows on GitHub-hosted runners
 - #3 docs: point README install and links to this fork
+- #4 docs: release notes, changelog, versioning spec, PRD
 - Direct commits on `main` (2026-12-05): secure Process Engine examples, StatefulSet example, MWS `secretName` fix, resilient UM topic Job, OpenShift values, secure BPM guide, roadmap
