@@ -1,0 +1,159 @@
+# Secure Process Engine values
+# Based on the standard process-engine example, but with passwords moved to Secret references.
+
+# Recommended for restricted / OpenShift clusters
+podSecurityContext:
+  fsGroup: 1724
+  runAsNonRoot: true
+
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1724
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
+# Mount the secret that holds all passwords
+secretMounts:
+  - name: pe-secrets
+    path: /etc/secrets
+    defaultMode: 0400
+
+secretVolumes:
+  - name: pe-secrets
+    secretName: pe-secrets   # change if you use a different secret name
+
+microservicesruntime:
+  um:
+    url: ""   # set via --set or override
+
+  mws:
+    host: ""  # set via --set or override
+    # password is no longer here — referenced via $secret{}
+
+  properties:
+    jdbc:
+      pe:
+        dbURL: ""
+        userid: ""
+        password: "$secret{JDBC_PE_PASSWORD}"
+        driverAlias: ""
+        maxConns: 10
+      pa:
+        dbURL: ""
+        userid: ""
+        password: "$secret{JDBC_PA_PASSWORD}"
+        driverAlias: "{{ .Values.microservicesruntime.properties.jdbc.pe.driverAlias }}"
+        maxConns: 10
+      archive:
+        dbURL: ""
+        userid: ""
+        password: "$secret{JDBC_ARCHIVE_PASSWORD}"
+        driverAlias: "{{ .Values.microservicesruntime.properties.jdbc.pe.driverAlias }}"
+      cus:
+        dbURL: ""
+        userid: ""
+        password: "$secret{JDBC_CUS_PASSWORD}"
+        driverAlias: "{{ .Values.microservicesruntime.properties.jdbc.pe.driverAlias }}"
+
+    messaging:
+      IS_UM_CONNECTION:
+        url: "{{ .Values.microservicesruntime.um.url }}"
+        CLIENTPREFIX: "{{ .Release.Name }}"
+        enabled: true
+        default: true
+        type: UM
+        enableRequestReply: false
+        useCSQ: false
+
+    jndi:
+      DEFAULT_IS_JNDI_PROVIDER:
+        providerURL: "{{ .Values.microservicesruntime.um.url }}"
+        enabled: true
+
+    jms:
+      DEFAULT_IS_JMS_CONNECTION:
+        clientID: "{{ .Release.Name }}"
+        enabled: true
+        csqSize: 0
+      PE_NONTRANSACTIONAL_ALIAS:
+        clientID: "{{ .Release.Name }}"
+        enabled: true
+        csqSize: 0
+
+    monproperty:
+      wm:
+        monitor:
+          myWebmethodsHost: "{{ .Values.microservicesruntime.mws.host }}"
+          myWebmethodsPort: 8585
+          myWebmethodsPassword: "$secret{MWS_ADMIN_PASSWORD}"
+
+    peproperty:
+      watt:
+        prt:
+          optimizeBrokerURL: "{{ .Values.microservicesruntime.um.url }}"
+          externalcluster: true
+          uploadMetadata: true
+
+    jdbcfunc:
+      ISCoreAudit:
+        connPoolAlias: pe
+      ISDashboardStats:
+        connPoolAlias: pe
+      ISInternal:
+        connPoolAlias: pe
+      Xref:
+        connPoolAlias: pe
+      ProcessEngine:
+        connPoolAlias: pe
+      DocumentHistory:
+        connPoolAlias: pe
+      ProcessAudit:
+        connPoolAlias: pa
+      Archiving:
+        connPoolAlias: archive
+      CentralUsers:
+        connPoolAlias: cus
+
+    settings:
+      watt:
+        server:
+          threadPool: 750
+          serverlogFilesToKeep: 1
+          stats:
+            logFilesToKeep: 1
+          audit:
+            logFilesToKeep: 1
+          scheduler:
+            logical:
+              hostname: "{{ include \"common.names.fullname\" . }}"
+        net:
+          localhost: "{{ include \"common.names.fullname\" . }}"
+
+    statisticsdatacollector:
+      monitorConfig:
+        enabled: false
+
+# Keep the UM topic creation job (will be made fully idempotent later)
+jobs:
+  - name: deploy-pe-assets-to-um
+    annotations:
+      "helm.sh/hook": post-install
+      "helm.sh/hook-weight": "0"
+      "helm.sh/hook-delete-policy": hook-succeeded
+    image:
+      repository: sagcr.azurecr.io/universalmessaging-tools
+      tag: 10.15
+    imagePullPolicy: IfNotPresent
+    restartPolicy: Never
+    env:
+      - name: UM_URL
+        value: "{{ .Values.microservicesruntime.um.url }}"
+    command: ["/bin/bash"]
+    args:
+      - -c
+      - >-
+          echo Deploying Assets in UM [$UM_URL] ...;
+          runUMTool.sh CreateJMSTopic -rname=$UM_URL -channelname=PEBroadcastTopic -synceachwrite=true
+          runUMTool.sh CreateJMSTopic -rname=$UM_URL -channelname=PERestartTopic -synceachwrite=true
