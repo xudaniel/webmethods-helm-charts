@@ -493,8 +493,8 @@ Ensure your cluster has a storage provisioner configured.
 ## Support
 
 For issues and questions, please refer to:
-- [GitHub Issues](https://github.com/IBM/webmethods-helm-charts/issues)
-- [Documentation](https://github.com/IBM/webmethods-helm-charts)
+- [GitHub Issues](https://github.com/xudaniel/webmethods-helm-charts/issues)
+- [Documentation](https://github.com/xudaniel/webmethods-helm-charts)
 
 ## Values
 

@@ -4,31 +4,28 @@ This repository contains a collection of Helm charts for various webMethods comp
 
 ## Adding the Helm Chart Repository
 
-To add this Helm chart repository to your Helm CLI, run the following command:
+> **This fork** publishes its own charts (with the lint, CI and BPM/Process Engine hardening fixes). To use them, add this repository:
 
 ```shell
-helm repo add webmethods https://ibm.github.io/webmethods-helm-charts/charts
+helm repo add webmethods-xu https://xudaniel.github.io/webmethods-helm-charts/charts
+helm repo update
 ```
 
-To list the content of repository, type `helm search repo webmethods`
+To list the content of the repository, type `helm search repo webmethods-xu`
 
 ```
-NAME                                    CHART VERSION   APP VERSION     DESCRIPTION                                       
-webmethods/mywebmethodsserver           1.2.0           10.15           My webMethods Server (MWS) Helm Chart for Kuber...
-webmethods/apicontrolplane              1.1.0           11.1            API Control Plane Helm Chart for Kubernetes       
-webmethods/apigateway                   3.12.2           10.15           API Gateway Helm Chart for Kubernetes             
-webmethods/common                       2.0.0           1.0.0           A Library Helm Chart for grouping common logic ...
-webmethods/developerportal              1.0.3           10.15           webMethods Developer Portal Helm Chart for Kube...
-webmethods/microservicesruntime         1.4.0           10.15           Microservices Runtime (MSR) Helm Chart for Kube...
-webmethods/terracottabigmemorymax       1.4.0           4.4.0           Terracotta BigMemory Max Helm Chart for Kubernetes
-webmethods/terracottabigmemorymax       2.1.1           4.5.0           Terracotta BigMemory Max Helm Chart for Kubernetes
-webmethods/terracottabigmemorymax       3.0.0           4.5.1           Terracotta BigMemory Max Helm Chart for Kubernetes
-webmethods/terracotta                   1.0.0           < 11.1.0.12     Terracotta Helm Chart for Kubernetes
-webmethods/terracotta                   2.0.0           >= 11.1.0.12    Terracotta Helm Chart for Kubernetes
-webmethods/terracotta                   3.1.0           12.x            Terracotta Helm Chart for Kubernetes
-webmethods/universalmessaging           1.1.0           10.15           Universal Messaging (UM) Helm Chart for Kubernetes
-webmethods/apianalyticstore             1.0.0           1.0             API Analytics Store Helm Chart for Kubernetes
+NAME                                    CHART VERSION   APP VERSION     DESCRIPTION
+webmethods-xu/apianalyticstore          1.0.0           1.0             Analytics Store Helm Chart for Kubernetes
+webmethods-xu/apicontrolplane           1.2.0           11.1            API Control Plane Helm Chart for Kubernetes
+webmethods-xu/apigateway                3.14.0          10.15           API Gateway Helm Chart for Kubernetes
+webmethods-xu/common                    2.0.0           1.0.0           A Library Helm Chart for grouping common logic ...
+webmethods-xu/developerportal           1.0.5           10.15           webMethods Developer Portal Helm Chart for Kube...
+webmethods-xu/microservicesruntime      1.5.1           10.15           Microservices Runtime (MSR) Helm Chart for Kuber...
+webmethods-xu/mywebmethodsserver        1.3.2           10.15           My webMethods Server (MWS) Helm Chart for Kuber...
+webmethods-xu/universalmessaging        1.4.5           10.15           Universal Messaging (UM) Helm Chart for Kubernetes
 ```
+
+The original IBM repository is still available at `https://ibm.github.io/webmethods-helm-charts/charts`, but it does not contain the fixes from this fork.
 
 - ⚠️ `terracottabigmemorymax` was moved to [https://containers.webmethods.io/charts](https://containers.webmethods.io/charts)
 - ⚠️ `terracotta` was moved to [https://containers.webmethods.io/charts](https://containers.webmethods.io/charts)
@@ -48,15 +45,15 @@ Each chart has a README for *how to use* and lists some prerequisites.
 
 | Chart Name                                                                                                              | Description              |
 |-------------------------------------------------------------------------------------------------------------------------|--------------------------|
-| [apigateway](https://github.com/IBM/webmethods-helm-charts/blob/main/apigateway/helm/README.md)                         | API Gateway              |
-| [apicontrolplane](https://github.com/IBM/webmethods-helm-charts/blob/main/apicontrolplane/helm/README.md)               | API Control Plane        |
-| [developerportal](https://github.com/IBM/webmethods-helm-charts/blob/main/developerportal/helm/README.md)               | webMethods Developer Portal |
-| [microservicesruntime](https://github.com/IBM/webmethods-helm-charts/blob/main/microservicesruntime/helm/README.md)     | Microservices Runtime (MSR) |
-| [mywebmethodsserver](https://github.com/IBM/webmethods-helm-charts/blob/main/mywebmethodsserver/helm/README.md)         | My webMethods Server (MWS) |
-| [universalmessaging](https://github.com/IBM/webmethods-helm-charts/blob/main/universalmessaging/helm/README.md)         | Universal Messaging (UM) |
+| [apigateway](./apigateway/helm/README.md)                         | API Gateway              |
+| [apicontrolplane](./apicontrolplane/helm/README.md)               | API Control Plane        |
+| [developerportal](./developerportal/helm/README.md)               | webMethods Developer Portal |
+| [microservicesruntime](./microservicesruntime/helm/README.md)     | Microservices Runtime (MSR) |
+| [mywebmethodsserver](./mywebmethodsserver/helm/README.md)         | My webMethods Server (MWS) |
+| [universalmessaging](./universalmessaging/helm/README.md)         | Universal Messaging (UM) |
 | [terracottabigmemorymax](https://containers.webmethods.io/charts)                                                       | Terracotta BigMemoryMax  |
 | [terracotta](https://containers.webmethods.io/charts)                                                                   | Terracotta               |
-| [apianalyticstore](https://github.com/IBM/webmethods-helm-charts/blob/main/apianalyticstore/helm/README.md)             | Analytic Store (OpenSearch / Elasticsearch )               |
+| [apianalyticstore](./apianalyticstore/helm/README.md)             | Analytic Store (OpenSearch / Elasticsearch )               |
 
 ## Chart Versions
 
@@ -68,10 +65,10 @@ To adopt Microservices Runtime for your deployment and environment or to build i
 
 | Utility | Description |
 | --- | --- |
-| [image-builder-dcc](https://github.com/IBM/webmethods-helm-charts/blob/main/utils/image-builder-dcc/README.md) | Script to create Image for Database Component Configurator (DCC) |
-| [PostgreSQL](https://github.com/IBM/webmethods-helm-charts/blob/main/utils/postgresql/README.md) | Information to deploy a PostgreSQL database |
-| [BPM Demo](https://github.com/IBM/webmethods-helm-charts/blob/main/utils/bpm-demo/README.md) | BPM scenarios to deploy MSR as Process Engine |
-| [Image Builder using Azure DevOps](https://github.com/IBM/webmethods-helm-charts/blob/main/utils/image-builder-using-azure-devops/README.md) | webMethods Image builder using Azure DevOps pipelines |
+| [image-builder-dcc](./utils/image-builder-dcc/README.md) | Script to create Image for Database Component Configurator (DCC) |
+| [PostgreSQL](./utils/postgresql/README.md) | Information to deploy a PostgreSQL database |
+| [BPM Demo](./utils/bpm-demo/README.md) | BPM scenarios to deploy MSR as Process Engine |
+| [Image Builder using Azure DevOps](./utils/image-builder-using-azure-devops/README.md) | webMethods Image builder using Azure DevOps pipelines |
 
 ## Contributing
 
