@@ -5,45 +5,39 @@ on:
     branches:
       - main
 
+permissions:
+  contents: write
+
 jobs:
   release:
-    permissions:
-      contents: write
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     steps:
-      - name: Clean workspace
-        run: |
-          rm -Rf *
-
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Generate Helm README Documentation with jnorwood
         run: |
-          sudo docker run --rm --volume "$(pwd):/helm-docs" -u $(id -u) jnorwood/helm-docs:latest
+          docker run --rm --volume "$(pwd):/helm-docs" -u $(id -u) jnorwood/helm-docs:latest
 
       - name: Remove README.md template files
         run: |
-          find . -name "README.md.gotmpl" | xargs rm
+          find . -name "README.md.gotmpl" -delete
 
       - name: Install Helm
-        run: |
-          curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
-          sh ./get_helm.sh
-          rm ./get_helm.sh
+        uses: azure/setup-helm@v4
 
       - name: Update dependencies and package helm charts
         run: |
+          set -euo pipefail
+          # common first: it is a library dependency of the other charts
           helm package --dependency-update common/helm
-          helm package --dependency-update apigateway/helm
-          helm package --dependency-update developerportal/helm
-          helm package --dependency-update microservicesruntime/helm
-          helm package --dependency-update mywebmethodsserver/helm
-          helm package --dependency-update universalmessaging/helm
-          helm package --dependency-update apicontrolplane/helm
-          helm package --dependency-update apianalyticstore/helm
+          for chart in */helm; do
+            [ "$chart" = "common/helm" ] && continue
+            [ -f "$chart/Chart.yaml" ] || continue
+            helm package --dependency-update "$chart"
+          done
 
       - name: Push Helm Charts to this GitHub repo branch 'gh-pages'
         env:
@@ -51,18 +45,19 @@ jobs:
           COMMITTER_NAME: ${{ github.event.head_commit.committer.name  }}
           COMMITTER_EMAIL: ${{ github.event.head_commit.committer.email }}
           COMMITTER_MESSAGE: ${{ github.event.head_commit.message }}
+          # Index URL follows whichever repo runs this (fork or upstream)
+          CHARTS_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/charts
         run: |
-          pwd
-          ls -la
+          set -euo pipefail
           git config --global user.name  "$COMMITTER_NAME"
           git config --global user.email "$COMMITTER_EMAIL"
-          git clone --depth 1 https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }} -b gh-pages
-          cp    *.md                          webmethods-helm-charts/
-          mkdir -p                            webmethods-helm-charts/charts
-          cp    *.tgz                         webmethods-helm-charts/charts
-          cd                                  webmethods-helm-charts/charts
-          helm repo index . --url https://ibm.github.io/webmethods-helm-charts/charts
+          git clone --depth 1 https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }} -b gh-pages pages
+          cp    *.md                          pages/
+          mkdir -p                            pages/charts
+          cp    *.tgz                         pages/charts
+          cd                                  pages/charts
+          helm repo index . --url "$CHARTS_URL"
           git add .
-          git commit -am "$COMMITTER_MESSAGE"
-          git branch -M      gh-pages
-          git push -f origin gh-pages
+          git diff --staged --quiet && { echo "Nothing to release"; exit 0; }
+          git commit -m "$COMMITTER_MESSAGE"
+          git push origin gh-pages

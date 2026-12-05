@@ -1,58 +1,51 @@
-name: Test all Charts with 'dry-run' option
+name: Lint and test all Charts
 
 on:
   push:
     branches-ignore:
       - main              # Run on all not 'main' branches
+      - gh-pages
+  pull_request:
+
+permissions:
+  contents: read
 
 jobs:
-  release:
-    permissions:
-      contents: write
-    runs-on: self-hosted
+  lint-and-template:
+    runs-on: ubuntu-latest
     steps:
-      - name: Clean workspace
-        run: |
-          rm -Rf *
-
       - name: Checkout
-        uses: actions/checkout@v3
-        with:
-          fetch-depth: 0
+        uses: actions/checkout@v4
 
       - name: Install Helm
-        run: |
-          curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
-          sh ./get_helm.sh
-          rm ./get_helm.sh
+        uses: azure/setup-helm@v4
 
-      - name: Dry-run of apigateway
+      - name: Lint and dry-run every chart
         run: |
-          helm dependency update apigateway/helm
-          helm template apigw apigateway/helm
-          helm template apigw apigateway/helm --set podDisruptionBudget.enabled=true --set podDisruptionBudget.spec.maxUnavailable=1
+          set -euo pipefail
+          for chart in */helm; do
+            [ -f "$chart/Chart.yaml" ] || continue
+            echo "::group::$chart"
+            helm dependency update "$chart"
+            helm lint "$chart"
+            helm template test "$chart" > /dev/null
+            echo "::endgroup::"
+          done
 
-      - name: Dry-run of developerportal
+      - name: Extra dry-run scenarios
         run: |
-          helm dependency update developerportal/helm
-          helm template devportal developerportal/helm
+          set -euo pipefail
+          helm template apigw apigateway/helm --set podDisruptionBudget.enabled=true --set podDisruptionBudget.spec.maxUnavailable=1 > /dev/null
+          # Ingress on/off must both render (NOTES.txt and ingress templates)
+          for chart in mywebmethodsserver developerportal; do
+            helm template t "$chart/helm" --set ingress.enabled=true  > /dev/null
+            helm template t "$chart/helm" --set ingress.enabled=false > /dev/null
+          done
 
-      - name: Dry-run of microservicesruntime
+      - name: Render BPM / Process Engine examples
         run: |
-          helm dependency update microservicesruntime/helm
-          helm template msr microservicesruntime/helm
-
-      - name: Dry-run of mywebmethodsserver
-        run: |
-          helm dependency update mywebmethodsserver/helm
-          helm template mws mywebmethodsserver/helm
-
-      - name: Dry-run of universalmessaging
-        run: |
-          helm dependency update universalmessaging/helm
-          helm template um universalmessaging/helm
-
-      - name: Dry-run of apicontrolplan
-        run: |
-          helm dependency update apicontrolplane/helm
-          helm template apicp apicontrolplane/helm
+          set -euo pipefail
+          for values in microservicesruntime/examples/process-engine*/values*.yaml examples/restricted-openshift/values-msr.yaml; do
+            echo "Rendering MSR with $values"
+            helm template pe microservicesruntime/helm -f "$values" > /dev/null
+          done

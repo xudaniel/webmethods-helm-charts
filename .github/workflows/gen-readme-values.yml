@@ -9,40 +9,35 @@ on:
       - '**/helm/values.yaml'         # Only if values.yaml or ...
       - '**/helm/README.md.gotmpl'    #     ... README.md.gotmpl is pushed
 
+permissions:
+  contents: write
+
 jobs:
-  release:
-    permissions:
-      contents: write
-    runs-on: self-hosted
+  readme:
+    runs-on: ubuntu-latest
     steps:
-      - name: Clean workspace
-        run: |
-          rm -Rf *
-
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         with:
-          fetch-depth: 0
-
-      - name: Git clone
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          git config --global user.name  "${{ github.event.head_commit.committer.name  }}"
-          git config --global user.email "${{ github.event.head_commit.committer.email }}"
-          git clone https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }} -b ${{ github.ref_name }}
+          ref: ${{ github.ref_name }}
 
       - name: Generate Helm README Documentation with jnorwood
         run: |
-          cd webmethods-helm-charts/
-          sudo docker run --rm --volume "$(pwd):/helm-docs" -u $(id -u) jnorwood/helm-docs:latest
+          docker run --rm --volume "$(pwd):/helm-docs" -u $(id -u) jnorwood/helm-docs:latest
 
       - name: Push new generated README
         env:
           CMT_MSG: ${{ github.event.head_commit.message }}
+          CMT_NAME: ${{ github.event.head_commit.committer.name }}
+          CMT_EMAIL: ${{ github.event.head_commit.committer.email }}
+          BRANCH: ${{ github.ref_name }}
         run: |
-          cd webmethods-helm-charts/
+          git config user.name  "$CMT_NAME"
+          git config user.email "$CMT_EMAIL"
           git add .
-          git diff --quiet && git diff --staged --quiet || git commit -am "$CMT_MSG and updating helm/README.me from values.yaml"
-          git branch -M      ${{ github.ref_name }}
-          git push -f origin ${{ github.ref_name }}
+          if git diff --staged --quiet; then
+            echo "README already up to date"
+            exit 0
+          fi
+          git commit -m "$CMT_MSG and updating helm/README.md from values.yaml"
+          git push origin "HEAD:$BRANCH"
