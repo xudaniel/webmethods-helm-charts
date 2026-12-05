@@ -38,6 +38,7 @@ For production-oriented BPM / Process Engine deployments that avoid plaintext pa
 - [Combined secure BPM stack](./examples/secure-bpm/)
 - [Restricted / OpenShift values](./examples/restricted-openshift/)
 - [Security & Reliability Roadmap](./docs/security-reliability-roadmap.md)
+- [Release notes: fork-v1.0.0](./docs/releases/fork-v1.0.0.md) · [Changelog](./CHANGELOG.md) · [Release & versioning spec](./docs/RELEASING.md) · [PRD](./docs/prd/secure-bpm-helm-charts-prd.md)
 
 ## Available Charts READMEs
 

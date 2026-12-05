@@ -37,14 +37,17 @@ Personal fork tracking for systematic cleanup of security and reliability issues
 
 ### Phase 3 – Process Engine Lifecycle Correctness (P1)
 - [x] Make UM topic creation resilient (post-install + post-upgrade)
-- [x] **StatefulSet example for unique clientID** → `microservicesruntime/examples/process-engine-stateful-secure/`
+- [x] StatefulSet example → `microservicesruntime/examples/process-engine-stateful-secure/`
+- [ ] **Per-pod unique clientID / CLIENTPREFIX** (example still renders the same IDs for every replica; planned for fork-v1.1.0)
 - [x] PERestartTopic handled in resilient Job
+- [ ] Topic Job should fail on real UM errors (currently always exits 0; planned for fork-v1.1.0)
 
 ### Phase 4 – Example Hardening
 - [x] Combined secure-bpm guidance
 - [x] Main README updated
 
 ## Progress Notes
+- 2026-12-05: Released **fork-v1.0.0**. See `docs/releases/fork-v1.0.0.md` and `docs/prd/secure-bpm-helm-charts-prd.md`.
 - 2026-12-05: Added `process-engine-stateful-secure` example (statefulSet: true + secure secrets + restricted context).
 
 ---
