@@ -17,6 +17,7 @@
 #  *
 #  */
 {{- $context := . }}
+{{- $mwsSecretName := default (printf "%s-mws-secrets" (include "common.names.fullname" .)) .Values.mws.secretName }}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -93,12 +94,12 @@ spec:
           - name: DB_USERNAME
             valueFrom: 
               secretKeyRef:
-                name: {{ include "common.names.fullname" . }}-mws-secrets
+                name: {{ $mwsSecretName }}
                 key: user               
           - name: DB_PASSWORD
             valueFrom: 
               secretKeyRef:
-                name: {{ include "common.names.fullname" . }}-mws-secrets
+                name: {{ $mwsSecretName }}
                 key: password
           - name: NODE_NAME
             valueFrom:
