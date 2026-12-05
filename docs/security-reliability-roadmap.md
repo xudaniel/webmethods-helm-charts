@@ -25,14 +25,14 @@ Personal fork tracking for systematic cleanup of security and reliability issues
 ## Implementation Plan (this fork)
 
 ### Phase 1 – Secret Management Baseline (P0)
-- [ ] Move Process Engine / MSR example passwords from ConfigMap to Secret
-- [ ] Make MWS chart correctly honor `mws.secretName` / external secret
-- [ ] Provide `values-secure.yaml` examples for both
-- [ ] Document password rotation path
+- [x] Move Process Engine / MSR example passwords from ConfigMap to Secret → see `microservicesruntime/examples/process-engine-secure/`
+- [ ] Make MWS chart correctly honor `mws.secretName` / external secret (partial support already exists for JDBC)
+- [x] Provide `values-secure.yaml` examples for MSR / Process Engine
+- [x] Document password rotation path (in the secure example README)
 
 ### Phase 2 – Restricted / OpenShift Compatibility (P0)
 - [ ] Replace root busybox init containers with non-root alternatives or make them optional
-- [ ] Add `securityContext` examples (`runAsNonRoot`, `runAsUser`, `fsGroup`)
+- [x] Add `securityContext` examples (`runAsNonRoot`, `runAsUser`, `fsGroup`) — included in process-engine-secure
 - [ ] Provide OpenShift-friendly values file
 
 ### Phase 3 – Process Engine Lifecycle Correctness (P1)
@@ -45,15 +45,18 @@ Personal fork tracking for systematic cleanup of security and reliability issues
 - [ ] Update main README to point to the secure path
 
 ## Branch Strategy (in this fork)
-- `fix/secret-management-baseline`
+- `fix/secret-management-baseline` (currently working on main for speed; can move later)
 - `fix/restricted-environment`
 - `fix/process-engine-correctness`
 - `examples/secure-bpm-stack`
 
+## Progress Notes
+- 2026-12-05: Added `microservicesruntime/examples/process-engine-secure/` with `$secret{}` references + restricted securityContext.
+
 ## Next Immediate Actions
-1. Inspect current MSR / Process Engine and MWS secret handling
-2. Implement Phase 1 changes on dedicated branches
-3. Add validation notes / minimal test values
+1. Improve MWS external secret handling / documentation
+2. Make the PE UM topic Job idempotent
+3. Add combined secure-bpm example
 
 ---
 *Created in personal fork for product-manager driven hardening of the BPM deployment path.*
