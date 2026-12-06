@@ -2,6 +2,27 @@
 
 All notable changes to this fork. Versioning follows [docs/RELEASING.md](docs/RELEASING.md). Upstream IBM changes are not listed here.
 
+## [fork-v1.2.0] - 2026-12-05: Upgrade-Safe, Scalable Process Engine
+
+Upstream base unchanged (`a01cfb3`). Full notes: [docs/releases/fork-v1.2.0.md](docs/releases/fork-v1.2.0.md).
+
+### Charts
+- No chart version changes (examples, tests and CI only)
+
+### Changed
+- `process-engine-stateful-secure`: per-pod unique `CLIENTPREFIX` / `clientID` from the pod name (downward API + `$env{}`)
+- Secure Process Engine examples: the UM topic Job verifies topics with `GetChannelInfo` and fails if one is missing (`STRICT_TOPIC_CHECK`, default `true`)
+
+### Added
+- `tests/test_process_engine_examples.py` (28 checks) in the lint/test workflow
+
+### Upgrade notes
+- Client IDs change from the release name to per-pod names; check UM for leftover durables
+- The topic Job can now fail install/upgrade when UM is unreachable
+
+### Known issues
+- Not yet verified against a running MSR / UM (`$env{}` on these keys; `GetChannelInfo` exit code)
+
 ## [fork-v1.1.0] - 2026-12-05: Upstream Sync and Self-Hosted Dependencies
 
 Upstream base: `IBM/webmethods-helm-charts` @ `a01cfb3` (2026-12-04). Full notes: [docs/releases/fork-v1.1.0.md](docs/releases/fork-v1.1.0.md).
@@ -48,5 +69,6 @@ Upstream base: `IBM/webmethods-helm-charts` @ `be4d183` (2026-11-25). Full notes
 - The UM topic Job always exits 0, so check the Job log
 - 21 commits behind upstream `main`
 
+[fork-v1.2.0]: https://github.com/xudaniel/webmethods-helm-charts/releases/tag/fork-v1.2.0
 [fork-v1.1.0]: https://github.com/xudaniel/webmethods-helm-charts/releases/tag/fork-v1.1.0
 [fork-v1.0.0]: https://github.com/xudaniel/webmethods-helm-charts/releases/tag/fork-v1.0.0
