@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Owner** | Daniel Xu (Product Manager) |
-| **Status** | `fork-v1.0.0` and `fork-v1.1.0` shipped (2026-12-05); Process Engine reliability (fork-v1.2.0) next |
+| **Status** | `fork-v1.0.0`, `fork-v1.1.0` and `fork-v1.2.0` shipped (2026-12-05); live-cluster verification and fork-v1.3.0 (confidence) next |
 | **Repository** | `xudaniel/webmethods-helm-charts` (personal fork of `IBM/webmethods-helm-charts`) |
 | **Last updated** | 2026-12-05 |
 
@@ -56,8 +56,8 @@ This fork turns the BPM path into a **secure, restricted-cluster-ready, upgrade-
 | Charts passing `helm lint` | 5 / 8 | **8 / 8** ✅ (achieved in fork-v1.0.0) |
 | Plaintext passwords in rendered BPM manifests | Present | **0** ✅ for the secure Process Engine and MWS path |
 | Root containers in the restricted BPM values | Yes | **0** ✅ |
-| Process Engine topics present after `helm upgrade` | Not guaranteed | **100%**, with failures surfaced (Phase 2) |
-| Process Engine replicas with a unique `clientID` | 0 | **All replicas** (Phase 2) |
+| Process Engine topics present after `helm upgrade` | Not guaranteed | **100%**, with failures surfaced ✅ fork-v1.2.0 (render-tested) |
+| Process Engine replicas with a unique `clientID` | 0 | **All replicas** ✅ fork-v1.2.0 (render-tested) |
 | Time to first working BPM stack, following the docs | Not measured | **< 60 minutes** on a fresh cluster (to be measured) |
 | CI runs on pull requests | None (no runner) | **Every PR** ✅ |
 
@@ -72,8 +72,8 @@ Priority: **P0** = must have for production, **P1** = needed for reliability at 
 | R3 | Documented password rotation procedure | P0 | ✅ fork-v1.0.0 |
 | R4 | Restricted / OpenShift values: non-root UID, `fsGroup`, all capabilities dropped, `RuntimeDefault` seccomp, no root init containers | P0 | ✅ fork-v1.0.0 |
 | R5 | UM topic Job runs on install **and** upgrade and tolerates existing topics | P1 | ✅ fork-v1.0.0 |
-| R6 | UM topic Job **fails visibly** on real errors (UM unreachable, authentication failure) while still accepting "already exists" | P1 | ⏳ fork-v1.2.0 |
-| R7 | StatefulSet Process Engine with a per-pod unique `clientID` / `CLIENTPREFIX` (for example derived from the pod name) | P1 | ⏳ fork-v1.2.0: the example exists, but IDs are not yet unique |
+| R6 | UM topic Job **fails visibly** on real errors (UM unreachable, authentication failure) while still accepting "already exists" | P1 | ✅ fork-v1.2.0 (render-tested; live UM test pending) |
+| R7 | StatefulSet Process Engine with a per-pod unique `clientID` / `CLIENTPREFIX` (for example derived from the pod name) | P1 | ✅ fork-v1.2.0 (downward API + `$env{}`; live MSR test pending) |
 | R8 | All charts pass `helm lint`; ingress renders valid YAML; MWS installs with ingress disabled | P0 | ✅ fork-v1.0.0 |
 | R9 | CI on GitHub-hosted runners: lint and template for all charts plus the BPM examples on every push and PR | P0 | ✅ fork-v1.0.0 |
 | R10 | Release pipeline publishes charts to the fork's own Helm repository; versioned releases with notes | P1 | ✅ fork-v1.0.0 (GitHub Pages must be enabled) |
@@ -90,7 +90,7 @@ Priority: **P0** = must have for production, **P1** = needed for reliability at 
 |---------|-------|-------|
 | **fork-v1.0.0** (shipped 2026-12-05) | Secure BPM baseline | R1–R5, R8–R10 |
 | **fork-v1.1.0** (shipped 2026-12-05) | Upstream sync and self-hosted dependencies | R11, R15; chart versions at or above upstream; immutable publishing |
-| **fork-v1.2.0** | Upgrade-safe, scalable Process Engine | R6, R7 |
+| **fork-v1.2.0** (shipped 2026-12-05) | Upgrade-safe, scalable Process Engine | R6, R7; example tests in CI |
 | **fork-v1.3.0** | Confidence | R12, R14 |
 | **fork-v2.0.0** | One-command BPM | R13. MAJOR because install structure and values layout change |
 

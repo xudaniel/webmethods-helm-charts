@@ -151,15 +151,36 @@ jobs:
     env:
       - name: UM_URL
         value: "{{ .Values.microservicesruntime.um.url }}"
+      # "true": fail the Helm hook when a topic is still missing after creation.
+      # Set to "false" to only log the problem (old behavior).
+      - name: STRICT_TOPIC_CHECK
+        value: "true"
     command: ["/bin/bash"]
     args:
       - -c
       - |
-        set +e
-        echo "Ensuring PE topics exist in UM [$UM_URL] ..."
-        runUMTool.sh CreateJMSTopic -rname=$UM_URL -channelname=PEBroadcastTopic -synceachwrite=true
-        echo "PEBroadcastTopic exit: $?"
-        runUMTool.sh CreateJMSTopic -rname=$UM_URL -channelname=PERestartTopic -synceachwrite=true
-        echo "PERestartTopic exit: $?"
-        echo "Topic creation finished (existing topics are OK)"
-        exit 0
+        # Create the Process Engine topics, then verify they exist (R6).
+        # "Already exists" is fine; a topic that is still missing afterwards
+        # (UM unreachable, wrong URL, no permission) fails the Job, so the
+        # problem shows up in helm install/upgrade instead of at runtime.
+        set -u
+        missing=""
+        for topic in PEBroadcastTopic PERestartTopic; do
+          echo "Ensuring topic $topic on UM [$UM_URL] ..."
+          runUMTool.sh CreateJMSTopic -rname="$UM_URL" -channelname="$topic" -synceachwrite=true \
+            || echo "CreateJMSTopic $topic returned $? (expected if the topic already exists)"
+          if runUMTool.sh GetChannelInfo -rname="$UM_URL" -channelname="$topic"; then
+            echo "OK: $topic exists"
+          else
+            echo "ERROR: $topic was not found on $UM_URL"
+            missing="$missing $topic"
+          fi
+        done
+        if [ -n "$missing" ]; then
+          echo "Missing topics:$missing"
+          if [ "${STRICT_TOPIC_CHECK:-true}" = "true" ]; then
+            exit 1
+          fi
+          echo "STRICT_TOPIC_CHECK=false: continuing anyway"
+        fi
+        echo "All Process Engine topics are present"
