@@ -38,9 +38,9 @@ Personal fork tracking for systematic cleanup of security and reliability issues
 ### Phase 3 – Process Engine Lifecycle Correctness (P1)
 - [x] Make UM topic creation resilient (post-install + post-upgrade)
 - [x] StatefulSet example → `microservicesruntime/examples/process-engine-stateful-secure/`
-- [ ] **Per-pod unique clientID / CLIENTPREFIX** (example still renders the same IDs for every replica; planned for fork-v1.1.0)
+- [x] **Per-pod unique clientID / CLIENTPREFIX**: pod name via downward API + `$env{}` (fork-v1.2.0)
 - [x] PERestartTopic handled in resilient Job
-- [ ] Topic Job should fail on real UM errors (currently always exits 0; planned for fork-v1.1.0)
+- [x] Topic Job fails when a topic is still missing after creation; `STRICT_TOPIC_CHECK` (fork-v1.2.0)
 
 ### Phase 4 – Example Hardening
 - [x] Combined secure-bpm guidance

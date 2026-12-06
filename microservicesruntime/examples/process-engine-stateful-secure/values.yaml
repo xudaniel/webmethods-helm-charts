@@ -17,6 +17,21 @@ securityContext:
     drop:
       - ALL
 
+# Per-pod JMS / UM identity (R7): each StatefulSet pod (my-pe-0, my-pe-1, ...)
+# gets its own client IDs. Kubernetes expands $(POD_NAME); MSR reads the
+# values through $env{...} in application.properties.
+extraEnvs:
+  - name: POD_NAME
+    valueFrom:
+      fieldRef:
+        fieldPath: metadata.name
+  - name: PE_CLIENT_PREFIX
+    value: "$(POD_NAME)"
+  - name: PE_JMS_CLIENT_ID
+    value: "$(POD_NAME)"
+  - name: PE_NONTX_CLIENT_ID
+    value: "$(POD_NAME)-pe"
+
 secretMounts:
   - name: pe-secrets
     path: /etc/secrets
@@ -69,8 +84,8 @@ microservicesruntime:
     messaging:
       IS_UM_CONNECTION:
         url: "{{ .Values.microservicesruntime.um.url }}"
-        # StatefulSet gives stable names; prefix with release is already safer
-        CLIENTPREFIX: "{{ .Release.Name }}"
+        # Unique per pod (stable across restarts in a StatefulSet)
+        CLIENTPREFIX: "$env{PE_CLIENT_PREFIX}"
         enabled: true
         default: true
         type: UM
@@ -84,11 +99,11 @@ microservicesruntime:
 
     jms:
       DEFAULT_IS_JMS_CONNECTION:
-        clientID: "{{ .Release.Name }}"
+        clientID: "$env{PE_JMS_CLIENT_ID}"
         enabled: true
         csqSize: 0
       PE_NONTRANSACTIONAL_ALIAS:
-        clientID: "{{ .Release.Name }}-pe"
+        clientID: "$env{PE_NONTX_CLIENT_ID}"
         enabled: true
         csqSize: 0
 
@@ -160,13 +175,36 @@ jobs:
     env:
       - name: UM_URL
         value: "{{ .Values.microservicesruntime.um.url }}"
+      # "true": fail the Helm hook when a topic is still missing after creation.
+      # Set to "false" to only log the problem (old behavior).
+      - name: STRICT_TOPIC_CHECK
+        value: "true"
     command: ["/bin/bash"]
     args:
       - -c
       - |
-        set +e
-        echo "Ensuring PE topics exist in UM [$UM_URL] ..."
-        runUMTool.sh CreateJMSTopic -rname=$UM_URL -channelname=PEBroadcastTopic -synceachwrite=true
-        runUMTool.sh CreateJMSTopic -rname=$UM_URL -channelname=PERestartTopic -synceachwrite=true
-        echo "Topic creation finished"
-        exit 0
+        # Create the Process Engine topics, then verify they exist (R6).
+        # "Already exists" is fine; a topic that is still missing afterwards
+        # (UM unreachable, wrong URL, no permission) fails the Job, so the
+        # problem shows up in helm install/upgrade instead of at runtime.
+        set -u
+        missing=""
+        for topic in PEBroadcastTopic PERestartTopic; do
+          echo "Ensuring topic $topic on UM [$UM_URL] ..."
+          runUMTool.sh CreateJMSTopic -rname="$UM_URL" -channelname="$topic" -synceachwrite=true \
+            || echo "CreateJMSTopic $topic returned $? (expected if the topic already exists)"
+          if runUMTool.sh GetChannelInfo -rname="$UM_URL" -channelname="$topic"; then
+            echo "OK: $topic exists"
+          else
+            echo "ERROR: $topic was not found on $UM_URL"
+            missing="$missing $topic"
+          fi
+        done
+        if [ -n "$missing" ]; then
+          echo "Missing topics:$missing"
+          if [ "${STRICT_TOPIC_CHECK:-true}" = "true" ]; then
+            exit 1
+          fi
+          echo "STRICT_TOPIC_CHECK=false: continuing anyway"
+        fi
+        echo "All Process Engine topics are present"

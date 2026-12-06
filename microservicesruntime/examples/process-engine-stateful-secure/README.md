@@ -15,10 +15,10 @@ Recommended production pattern for Process Engine when you need **multiple repli
 ## Key settings in this example
 
 - `statefulSet: true`
-- clientID / CLIENTPREFIX use `{{ .Release.Name }}-{{ .Values.podNameSuffix }}` pattern (or hostname via downward API if you extend it)
+- `clientID` / `CLIENTPREFIX` are unique per pod: derived from the pod name via the downward API (see below)
 - All passwords via `$secret{}`
 - Restricted securityContext
-- Resilient UM topic Job
+- UM topic Job that runs on install and upgrade and fails if a topic is still missing (`STRICT_TOPIC_CHECK`)
 
 ## Usage
 
@@ -41,16 +41,41 @@ helm install my-pe ./microservicesruntime/helm \
 
 ## ClientID uniqueness
 
-With StatefulSet the pods are named `my-pe-0`, `my-pe-1`, etc.  
-In the values we set:
+With a StatefulSet the pods are named `my-pe-0`, `my-pe-1`, and so on, and keep that name across restarts. The example turns the pod name into the JMS / UM client IDs in two steps.
+
+1. Kubernetes injects the pod name and builds the IDs (`extraEnvs`):
 
 ```yaml
-CLIENTPREFIX: "{{ .Release.Name }}"
-clientID: "{{ .Release.Name }}"
+extraEnvs:
+  - name: POD_NAME
+    valueFrom:
+      fieldRef:
+        fieldPath: metadata.name
+  - name: PE_CLIENT_PREFIX
+    value: "$(POD_NAME)"
+  - name: PE_JMS_CLIENT_ID
+    value: "$(POD_NAME)"
+  - name: PE_NONTX_CLIENT_ID
+    value: "$(POD_NAME)-pe"
 ```
 
-For stricter uniqueness you can later inject the pod hostname via downward API (the chart already supports `extraEnvs`).  
-Current pattern is already much safer than a pure Deployment.
+2. MSR reads them in `application.properties` with `$env{...}`:
+
+```properties
+messaging.IS_UM_CONNECTION.CLIENTPREFIX=$env{PE_CLIENT_PREFIX}
+jms.DEFAULT_IS_JMS_CONNECTION.clientID=$env{PE_JMS_CLIENT_ID}
+jms.PE_NONTRANSACTIONAL_ALIAS.clientID=$env{PE_NONTX_CLIENT_ID}
+```
+
+So `my-pe-0` uses `my-pe-0` / `my-pe-0-pe` and `my-pe-1` uses `my-pe-1` / `my-pe-1-pe`. Pod names include the release name, so two releases in the same namespace never share IDs.
+
+Use this pattern only with a StatefulSet. A Deployment gives each new pod a random name, so the client IDs would change on every restart.
+
+## UM topic Job
+
+The `deploy-pe-assets-to-um` Job runs on `post-install` and `post-upgrade`. It creates `PEBroadcastTopic` and `PERestartTopic`, then checks each one with `GetChannelInfo`. A topic that already exists is fine. If a topic is still missing (UM unreachable, wrong URL, no permission), the Job exits with an error and `helm install` / `helm upgrade` reports it. The failed Job is kept so you can read its log.
+
+Set the Job's `STRICT_TOPIC_CHECK` environment variable to `"false"` to only log the problem and continue.
 
 ## Notes
 

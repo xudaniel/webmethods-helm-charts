@@ -41,5 +41,6 @@ helm install my-pe ./microservicesruntime/helm \
 
 ## Notes
 
-- This example keeps the post-install UM topic creation Job. Making it fully idempotent (P1) is planned next.
+- The UM topic Job runs on `post-install` and `post-upgrade`. It creates the Process Engine topics and then verifies them with `GetChannelInfo`; if a topic is still missing it fails the Helm hook. Set `STRICT_TOPIC_CHECK` to `"false"` in the Job env to only log the problem. Details: [process-engine-stateful-secure](../process-engine-stateful-secure/README.md#um-topic-job).
+- Run this example with a single replica. For several replicas use the StatefulSet example, which gives every pod its own client IDs.
 - See also the top-level `docs/security-reliability-roadmap.md` for the broader plan.
