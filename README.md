@@ -1,5 +1,7 @@
 # Helm Chart Repository for IBM webMethods Products and Components
 
+> **Unofficial fork. Not supported by IBM.** Daniel Xu maintains this fork of [IBM/webmethods-helm-charts](https://github.com/IBM/webmethods-helm-charts). The charts and releases published here are not official IBM releases, and IBM does not support them. For IBM's own charts, use the IBM repository.
+
 This repository contains a collection of Helm charts for various webMethods components. The section *Available Charts* provides more information about the contents. We test and develop all Helm Charts for webMethods release versions 10.15 and 11.x. The App Version specified in the charts indicates the minimum supported version only.
 
 ## Adding the Helm Chart Repository
@@ -92,6 +94,10 @@ More to discover
   
 ## Disclaimer
 
-### IBM Public Repository Disclosure
+### This fork
+
+Daniel Xu maintains the changes made in this fork, including its `fork-v*` releases. They are not official IBM releases, IBM does not support them, and they come without warranty under the repository's license. IBM's notice below is kept from the original repository and applies only to the content IBM provided there.
+
+### IBM Public Repository Disclosure (from the original repository)
 
 All content in these repositories including code has been provided by IBM under the associated open source software license and IBM is under no obligation to provide enhancements, updates, or support. IBM developers produced this code as an open source project (not as an IBM product), and IBM makes no assertions as to the level of quality nor security, and will not be maintaining this code going forward.
