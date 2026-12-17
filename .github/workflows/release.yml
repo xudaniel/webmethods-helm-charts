@@ -17,9 +17,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Generate Helm README Documentation with jnorwood
-        run: |
-          docker run --rm --volume "$(pwd):/helm-docs" -u $(id -u) jnorwood/helm-docs:latest
+      - name: Generate Helm README Documentation
+        uses: ./.github/actions/helm-docs
 
       - name: Remove README.md template files
         run: |
@@ -64,9 +63,11 @@ jobs:
               cp "$pkg" pages/charts/
             fi
           done
-          cd                                  pages/charts
-          helm repo index . --url "$CHARTS_URL"
-          git add .
+          helm repo index pages/charts --url "$CHARTS_URL"
+          # Stage from the root of gh-pages, so the *.md files copied above are
+          # published too, not only charts/
+          cd                                  pages
+          git add --all
           git diff --staged --quiet && { echo "Nothing to release"; exit 0; }
           git commit -m "$COMMITTER_MESSAGE"
           git push origin gh-pages

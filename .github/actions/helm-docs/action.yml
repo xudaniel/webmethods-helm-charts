@@ -1,0 +1,30 @@
+name: Generate Helm README documentation
+description: Install a pinned, checksum-verified helm-docs from GitHub Releases and run it on the repository
+
+# Deliberately not the jnorwood/helm-docs Docker image: anonymous pulls from
+# Docker Hub are rate limited (HTTP 429) and broke the release workflow.
+
+inputs:
+  version:
+    description: helm-docs version, without the leading "v"
+    default: "1.15.1"
+  sha256:
+    description: SHA-256 of helm-docs_<version>_Linux_x86_64.tar.gz (from checksums.txt of that release)
+    default: "cf91a800baa3da3443ffb0842317b0f9d2ecffb2deb598ddefd2bc53cd634b88"
+
+runs:
+  using: composite
+  steps:
+    - name: Install and run helm-docs
+      shell: bash
+      env:
+        HELM_DOCS_VERSION: ${{ inputs.version }}
+        HELM_DOCS_SHA256: ${{ inputs.sha256 }}
+      run: |
+        set -euo pipefail
+        tmp="$(mktemp -d)"
+        curl -fsSL --retry 5 --retry-all-errors -o "$tmp/helm-docs.tar.gz" \
+          "https://github.com/norwoodj/helm-docs/releases/download/v${HELM_DOCS_VERSION}/helm-docs_${HELM_DOCS_VERSION}_Linux_x86_64.tar.gz"
+        echo "${HELM_DOCS_SHA256}  $tmp/helm-docs.tar.gz" | sha256sum --check -
+        tar -xzf "$tmp/helm-docs.tar.gz" -C "$tmp" helm-docs
+        "$tmp/helm-docs"
